@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord KPI Migration Jira</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="title">
+                <svg class="title-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                Tableau de Bord KPI Migration
+            </h1>
+            <div class="header-controls">
+                <button id="refreshBtn" class="btn btn-primary" aria-label="Rafraîchir les données">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    </svg>
+                    Rafraîchir
+                </button>
+                <div class="last-update" id="lastUpdate">
+                    <span class="last-update-label">Dernière mise à jour :</span>
+                    <span class="last-update-time">--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section class="kpi-grid" id="kpiGrid">
+                <!-- Les cartes KPI seront générées dynamiquement ici -->
+                <div class="kpi-card skeleton">
+                    <div class="kpi-header">
+                        <h3 class="kpi-title skeleton-text"></h3>
+                    </div>
+                    <div class="kpi-value">
+                        <span class="kpi-number skeleton-text"></span>
+                        <span class="kpi-unit skeleton-text"></span>
+                    </div>
+                    <div class="kpi-legend skeleton-text"></div>
+                </div>
+                
+                <div class="kpi-card skeleton">
+                    <div class="kpi-header">
+                        <h3 class="kpi-title skeleton-text"></h3>
+                    </div>
+                    <div class="kpi-value">
+                        <span class="kpi-number skeleton-text"></span>
+                        <span class="kpi-unit skeleton-text"></span>
+                    </div>
+                    <div class="kpi-legend skeleton-text"></div>
+                </div>
+                
+                <div class="kpi-card skeleton">
+                    <div class="kpi-header">
+                        <h3 class="kpi-title skeleton-text"></h3>
+                    </div>
+                    <div class="kpi-value">
+                        <span class="kpi-number skeleton-text"></span>
+                        <span class="kpi-unit skeleton-text"></span>
+                    </div>
+                    <div class="kpi-legend skeleton-text"></div>
+                </div>
+                
+                <div class="kpi-card skeleton">
+                    <div class="kpi-header">
+                        <h3 class="kpi-title skeleton-text"></h3>
+                    </div>
+                    <div class="kpi-value">
+                        <span class="kpi-number skeleton-text"></span>
+                        <span class="kpi-unit skeleton-text"></span>
+                    </div>
+                    <div class="kpi-legend skeleton-text"></div>
+                </div>
+                
+                <div class="kpi-card skeleton">
+                    <div class="kpi-header">
+                        <h3 class="kpi-title skeleton-text"></h3>
+                    </div>
+                    <div class="kpi-value">
+                        <span class="kpi-number skeleton-text"></span>
+                        <span class="kpi-unit skeleton-text"></span>
+                    </div>
+                    <div class="kpi-legend skeleton-text"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">
+                Dashboard KPI Migration Jira - Données mises à jour automatiquement toutes les 60 secondes
+            </p>
+        </div>
+    </footer>
+
+    <!-- Template pour les cartes KPI -->
+    <template id="kpiCardTemplate">
+        <article class="kpi-card" data-kpi-id="">
+            <div class="kpi-header">
+                <h3 class="kpi-title"></h3>
+                <div class="kpi-trend" aria-hidden="true"></div>
+            </div>
+            <div class="kpi-value">
+                <span class="kpi-number"></span>
+                <span class="kpi-unit"></span>
+            </div>
+            <div class="kpi-legend"></div>
+            <div class="kpi-details" aria-hidden="true">
+                <span class="kpi-numerator"></span>
+                <span class="kpi-denominator"></span>
+            </div>
+        </article>
+    </template>
+
+    <script src="/app.js"></script>
+</body>
+</html>

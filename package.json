@@ -1,0 +1,32 @@
+{
+  "name": "jira-kpi-dashboard",
+  "version": "1.0.0",
+  "description": "Tableau de bord KPI de migration basé sur Jira avec interface responsive et animations",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "jira",
+    "kpi",
+    "dashboard",
+    "migration",
+    "nodejs",
+    "vanilla-js"
+  ],
+  "author": "Jira KPI Dashboard Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/jira-kpi-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/jira-kpi-dashboard/issues"
+  },
+  "homepage": "https://github.com/your-org/jira-kpi-dashboard#readme"
+}
