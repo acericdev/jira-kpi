@@ -208,6 +208,13 @@ function createKPICard(kpi, index) {
         trendElement.style.display = 'block';
     }
     
+    // Ajouter le gauge chart pour les pourcentages
+    if (kpi.unit === '%' && kpi.value !== undefined) {
+        const gaugeElement = cardElement.querySelector('.kpi-gauge');
+        gaugeElement.innerHTML = createGaugeSVG(kpi.value);
+        gaugeElement.style.display = 'block';
+    }
+    
     // Animer le compteur
     setTimeout(() => {
         animateCounter(cardElement.querySelector('.kpi-number'), kpi.value);
@@ -247,6 +254,78 @@ function createSparklineSVG(data) {
                 stroke-linecap="round"
                 stroke-linejoin="round"
             />
+        </svg>
+    `;
+}
+
+// Créer un gauge chart SVG
+function createGaugeSVG(percentage) {
+    const size = 80;
+    const strokeWidth = 8;
+    const radius = (size - strokeWidth) / 2;
+    const center = size / 2;
+    
+    // Limiter le pourcentage entre 0 et 100
+    const clampedPercentage = Math.max(0, Math.min(100, percentage));
+    
+    // Calculer l'angle de l'arc (de -135° à 135° = 270° total)
+    const startAngle = -135;
+    const endAngle = startAngle + (clampedPercentage / 100) * 270;
+    
+    // Convertir les angles en radians
+    const startRad = (startAngle * Math.PI) / 180;
+    const endRad = (endAngle * Math.PI) / 180;
+    
+    // Calculer les points de l'arc
+    const x1 = center + radius * Math.cos(startRad);
+    const y1 = center + radius * Math.sin(startRad);
+    const x2 = center + radius * Math.cos(endRad);
+    const y2 = center + radius * Math.sin(endRad);
+    
+    // Déterminer si l'arc est grand (plus de 180°)
+    const largeArcFlag = Math.abs(endAngle - startAngle) > 180 ? 1 : 0;
+    
+    // Créer le path de l'arc
+    const arcPath = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`;
+    
+    // Déterminer la couleur selon le pourcentage
+    let color;
+    if (clampedPercentage < 30) {
+        color = 'var(--color-danger)';
+    } else if (clampedPercentage < 70) {
+        color = 'var(--color-warning)';
+    } else {
+        color = 'var(--color-success)';
+    }
+    
+    return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <!-- Arc de fond -->
+            <path
+                d="M ${center + radius * Math.cos(startRad)} ${center + radius * Math.sin(startRad)} A ${radius} ${radius} 0 1 1 ${center + radius * Math.cos((startAngle + 270) * Math.PI / 180)} ${center + radius * Math.sin((startAngle + 270) * Math.PI / 180)}"
+                fill="none"
+                stroke="var(--bg-tertiary)"
+                stroke-width="${strokeWidth}"
+                stroke-linecap="round"
+            />
+            <!-- Arc de progression -->
+            <path
+                d="${arcPath}"
+                fill="none"
+                stroke="${color}"
+                stroke-width="${strokeWidth}"
+                stroke-linecap="round"
+                style="transition: stroke-dasharray 0.8s ease-out;"
+            />
+            <!-- Texte central -->
+            <text
+                x="${center}"
+                y="${center + 4}"
+                text-anchor="middle"
+                font-size="12"
+                font-weight="600"
+                fill="var(--text-primary)"
+            >${Math.round(clampedPercentage)}%</text>
         </svg>
     `;
 }

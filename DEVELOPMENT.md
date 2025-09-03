@@ -45,6 +45,11 @@
 - `unit` : Unité de mesure
 - `trend` : Tableau des valeurs historiques (optionnel)
 
+### Visualisations
+- **Gauge charts** : Graphiques radiaux pour les pourcentages (unit === '%')
+- **Sparklines** : Graphiques linéaires pour les tendances
+- **Compteurs animés** : Animation des valeurs numériques
+
 ## 🎨 Interface Utilisateur
 
 ### Grille Responsive
@@ -64,6 +69,7 @@
 - **Hover** : Translation Y(-2px) + ombre
 - **Loading** : Skeleton avec animation de balayage
 - **Fade-in** : Apparition progressive des cartes
+- **Gauge charts** : Graphiques radiaux avec couleurs dynamiques
 
 ### Couleurs
 ```css

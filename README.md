@@ -7,6 +7,7 @@ Application web Node.js native pour afficher des KPI de progression de migration
 - **5 KPI de migration** : Taux de modèles migrés, flux métiers validés, respect du planning, vitesse moyenne, lots pilotes
 - **Interface responsive** : Grille adaptative (1/2/3 colonnes selon la taille d'écran)
 - **Animations fluides** : Compteurs animés, graphiques sparkline SVG
+- **Gauge charts** : Graphiques radiaux colorés pour les pourcentages
 - **Rafraîchissement automatique** : Données mises à jour toutes les 60 secondes
 - **Mode mock intégré** : Fonctionne sans configuration Jira avec des données fictives
 - **API Jira v3** : Intégration complète avec l'API Search de Jira
@@ -71,6 +72,7 @@ Application web Node.js native pour afficher des KPI de progression de migration
 - **Design moderne** : Inspiré Tailwind CSS mais vanilla
 - **Grille responsive** : 1 colonne (<480px), 2 colonnes (<900px), 3 colonnes (≥900px)
 - **Animations** : Compteurs animés, hover effects, transitions fluides
+- **Gauge charts** : Graphiques radiaux colorés pour les pourcentages (rouge <30%, orange 30-70%, vert >70%)
 - **Accessibilité** : Focus visibles, contrastes optimisés, navigation clavier
 - **Graphiques** : Sparklines SVG pour les tendances
 
