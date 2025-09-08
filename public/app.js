@@ -22,6 +22,20 @@ const elements = {
     cardTemplate: document.getElementById('kpiCardTemplate')
 };
 
+let runtimeConfig = {
+    jiraBaseUrl: ''
+};
+
+async function loadRuntimeConfig() {
+    try {
+        const res = await fetch('/api/config');
+        if (res.ok) {
+            const cfg = await res.json();
+            runtimeConfig.jiraBaseUrl = cfg.jiraBaseUrl || '';
+        }
+    } catch {}
+}
+
 // Initialisation de l'application
 document.addEventListener('DOMContentLoaded', () => {
     console.log('🚀 Initializing Jira KPI Dashboard...');
@@ -93,6 +107,7 @@ async function loadKPIData(showLoading = false) {
 // Charger les demandes groupées par version affectée
 async function loadDemandes() {
     try {
+        await loadRuntimeConfig();
         const res = await fetch('/api/demandes');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -128,14 +143,18 @@ function renderDemandesTable(groups) {
         tr.appendChild(tdVersion);
 
         const tdTickets = document.createElement('td');
-        const issues = Array.isArray(group.issues) ? group.issues.slice().sort((a, b) => a.localeCompare(b, 'fr')) : [];
+        const issues = Array.isArray(group.issues) ? group.issues.slice().sort((a, b) => (a.key || '').localeCompare(b.key || '', 'fr')) : [];
         if (issues.length === 0) {
             tdTickets.textContent = '-';
         } else {
-            issues.forEach(text => {
-                const pill = document.createElement('span');
+            issues.forEach(it => {
+                const pill = document.createElement('a');
                 pill.className = 'ticket-pill';
-                pill.textContent = text;
+                pill.textContent = it.key + (it.summary ? ' - ' + it.summary : '');
+                pill.href = runtimeConfig.jiraBaseUrl ? `${runtimeConfig.jiraBaseUrl.replace(/\/$/, '')}/browse/${encodeURIComponent(it.key)}` : '#';
+                pill.target = '_blank';
+                pill.rel = 'noopener noreferrer';
+                if (!runtimeConfig.jiraBaseUrl) pill.setAttribute('aria-disabled', 'true');
                 tdTickets.appendChild(pill);
             });
         }

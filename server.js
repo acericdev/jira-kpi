@@ -168,12 +168,23 @@ async function getDemandesGrouped() {
     // Mock data
     const now = new Date();
     const base = [
-      { version: '1.0.0', issues: ['DEM-12 - Mise à jour lib A', 'DEM-04 - Accès API', 'DEM-22 - Alerte quota'] },
-      { version: '1.1.0', issues: ['DEM-31 - Export CSV', 'DEM-18 - Cache TTL'] },
-      { version: '2.0.0', issues: ['DEM-40 - Nouveau parcours'] },
-      { version: 'Sans version', issues: ['DEM-05 - Divers'] }
+      { version: '1.0.0', issues: [
+        { key: 'DEM-12', summary: 'Mise à jour lib A' },
+        { key: 'DEM-04', summary: 'Accès API' },
+        { key: 'DEM-22', summary: 'Alerte quota' }
+      ]},
+      { version: '1.1.0', issues: [
+        { key: 'DEM-31', summary: 'Export CSV' },
+        { key: 'DEM-18', summary: 'Cache TTL' }
+      ]},
+      { version: '2.0.0', issues: [
+        { key: 'DEM-40', summary: 'Nouveau parcours' }
+      ]},
+      { version: 'Sans version', issues: [
+        { key: 'DEM-05', summary: 'Divers' }
+      ]}
     ];
-    base.forEach(g => g.issues.sort((a, b) => a.localeCompare(b, 'fr')));
+    base.forEach(g => g.issues.sort((a, b) => a.key.localeCompare(b.key, 'fr')));
     return { lastUpdate: now.toISOString(), versions: base };
   }
 
@@ -185,23 +196,23 @@ async function getDemandesGrouped() {
   issues.forEach(issue => {
     const key = issue.key || (issue.id ? String(issue.id) : '');
     const summary = issue.fields && issue.fields.summary ? issue.fields.summary : '';
-    const label = summary ? `${key} - ${summary}` : key;
     const versions = (issue.fields && issue.fields.affectedVersions) || [];
+    const payload = { key, summary };
     if (versions.length === 0) {
       const arr = groups.get('Sans version') || [];
-      arr.push(label);
+      arr.push(payload);
       groups.set('Sans version', arr);
     } else {
       versions.forEach(v => {
         const name = v && (v.name || v) || 'Sans version';
         const arr = groups.get(name) || [];
-        arr.push(label);
+        arr.push(payload);
         groups.set(name, arr);
       });
     }
   });
   const versions = Array.from(groups.entries())
-    .map(([version, list]) => ({ version, issues: list.sort((a, b) => a.localeCompare(b, 'fr')) }))
+    .map(([version, list]) => ({ version, issues: list.sort((a, b) => a.key.localeCompare(b.key, 'fr')) }))
     .sort((a, b) => a.version.localeCompare(b.version, 'fr', { numeric: true }));
   return { lastUpdate: new Date().toISOString(), versions };
 }
@@ -473,6 +484,15 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ error: 'Failed to load demandes' }));
       }
     })();
+  } else if (parsedUrl.pathname === '/api/config') {
+    const payload = { jiraBaseUrl: config.jira.baseUrl || '' };
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    });
+    res.end(JSON.stringify(payload));
   } else {
     serveStaticFile(req, res);
   }
