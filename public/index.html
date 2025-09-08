@@ -34,7 +34,7 @@
     <main class="main">
         <div class="container">
             <section class="kpi-grid" id="kpiGrid">
-                <!-- Les cartes KPI seront générées dynamiquement ici -->
+                <!-- Cards KPI skeletons here -->
                 <div class="kpi-card skeleton">
                     <div class="kpi-header">
                         <h3 class="kpi-title skeleton-text"></h3>
@@ -103,6 +103,30 @@
                         </div>
                     </div>
                     <div class="kpi-legend skeleton-text"></div>
+                </div>
+            </section>
+        </div>
+
+        <div class="container">
+            <section class="demandes-section" aria-labelledby="demandesTitle">
+                <div class="section-header">
+                    <h2 id="demandesTitle">Demandes par version affectée</h2>
+                    <small class="section-subtitle">Issues de type "demande", groupées par affectedVersion</small>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table" id="demandesTable" aria-describedby="demandesTitle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Version affectée</th>
+                                <th scope="col">Tickets (ordre alphabétique)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2" class="skeleton-row"></td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </div>

@@ -6,7 +6,7 @@
 set -e
 
 # Configuration
-DEFAULT_PORT=3001
+DEFAULT_PORT=3000
 PORT=${1:-$DEFAULT_PORT}
 
 echo "🚀 Démarrage du Tableau de Bord KPI Migration Jira..."

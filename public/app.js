@@ -90,6 +90,66 @@ async function loadKPIData(showLoading = false) {
     }
 }
 
+// Charger les demandes groupées par version affectée
+async function loadDemandes() {
+    try {
+        const res = await fetch('/api/demandes');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        renderDemandesTable(data.versions || []);
+    } catch (e) {
+        console.error('❌ Error loading demandes:', e);
+        renderDemandesTable([]);
+    }
+}
+
+function renderDemandesTable(groups) {
+    const table = document.getElementById('demandesTable');
+    if (!table) return;
+    const tbody = table.querySelector('tbody');
+    tbody.innerHTML = '';
+
+    if (!groups || groups.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.textContent = 'Aucune demande trouvée';
+        td.style.color = 'var(--text-secondary)';
+        td.style.textAlign = 'center';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    groups.forEach(group => {
+        const tr = document.createElement('tr');
+        const tdVersion = document.createElement('td');
+        tdVersion.textContent = group.version || 'Sans version';
+        tr.appendChild(tdVersion);
+
+        const tdTickets = document.createElement('td');
+        const issues = Array.isArray(group.issues) ? group.issues.slice().sort((a, b) => a.localeCompare(b, 'fr')) : [];
+        if (issues.length === 0) {
+            tdTickets.textContent = '-';
+        } else {
+            issues.forEach(text => {
+                const pill = document.createElement('span');
+                pill.className = 'ticket-pill';
+                pill.textContent = text;
+                tdTickets.appendChild(pill);
+            });
+        }
+        tr.appendChild(tdTickets);
+
+        tbody.appendChild(tr);
+    });
+}
+
+// Hook: après chargement des KPI, charger les demandes
+document.addEventListener('DOMContentLoaded', () => {
+    loadDemandes();
+});
+
 // Afficher l'état de chargement
 function showLoadingState() {
     elements.refreshBtn.disabled = true;

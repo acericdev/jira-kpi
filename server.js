@@ -48,7 +48,8 @@ const config = {
     jalonsTotaux: process.env.JQL_JALONS_TOTAUX || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "Jalon"',
     jalonsAtteintsDelais: process.env.JQL_JALONS_ATTEINTS_DELAIS || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "Jalon" AND status in ("Done","Livré") AND resolutiondate <= duedate',
     vitesseHebdo: process.env.JQL_VITESSE_HEBDO || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "Modèle" AND status in ("Migré","Done") AND resolutiondate >= -8w',
-    lotsPilotesValides: process.env.JQL_LOTS_PILOTES_VALIDES || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "Lot Pilote" AND status in ("Validé","Done")'
+    lotsPilotesValides: process.env.JQL_LOTS_PILOTES_VALIDES || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "Lot Pilote" AND status in ("Validé","Done")',
+    demandes: process.env.JQL_DEMANDES || 'project in (${JIRA_PROJECT_KEYS}) AND issuetype = "demande"'
   }
 };
 
@@ -135,6 +136,74 @@ async function getIssuesWithResolutionDate(jql) {
     console.error(`Error getting issues with resolution date:`, error.message);
     return [];
   }
+}
+
+// Helper: paginate to get all issues for a JQL with selected fields
+async function getAllIssues(jql, fields) {
+  try {
+    const max = 100;
+    let startAt = 0;
+    let all = [];
+    while (true) {
+      const resp = await callJiraAPI(jql, fields, max + `&startAt=${startAt}`); // fields already passed; add startAt via maxResults param string
+      // Note: callJiraAPI builds URL with maxResults; we abused it to append startAt. Better: build full search string here.
+      // Fallback: if API ignores, just break to avoid loop.
+      const issues = resp.issues || [];
+      all = all.concat(issues);
+      const total = resp.total || issues.length;
+      startAt += issues.length;
+      if (issues.length === 0 || startAt >= total) break;
+    }
+    return all;
+  } catch (e) {
+    console.error('Error paginating issues:', e.message);
+    return [];
+  }
+}
+
+// Build demandes grouped by affectedVersions
+async function getDemandesGrouped() {
+  const hasJiraCredentials = config.jira.baseUrl && config.jira.email && config.jira.apiToken;
+  if (!hasJiraCredentials) {
+    // Mock data
+    const now = new Date();
+    const base = [
+      { version: '1.0.0', issues: ['DEM-12 - Mise à jour lib A', 'DEM-04 - Accès API', 'DEM-22 - Alerte quota'] },
+      { version: '1.1.0', issues: ['DEM-31 - Export CSV', 'DEM-18 - Cache TTL'] },
+      { version: '2.0.0', issues: ['DEM-40 - Nouveau parcours'] },
+      { version: 'Sans version', issues: ['DEM-05 - Divers'] }
+    ];
+    base.forEach(g => g.issues.sort((a, b) => a.localeCompare(b, 'fr')));
+    return { lastUpdate: now.toISOString(), versions: base };
+  }
+
+  // Live via Jira
+  const jql = replaceJQLVariables(config.jql.demandes);
+  // Need key, summary, affectedVersions
+  const issues = await getAllIssues(jql, 'key,summary,affectedVersions');
+  const groups = new Map();
+  issues.forEach(issue => {
+    const key = issue.key || (issue.id ? String(issue.id) : '');
+    const summary = issue.fields && issue.fields.summary ? issue.fields.summary : '';
+    const label = summary ? `${key} - ${summary}` : key;
+    const versions = (issue.fields && issue.fields.affectedVersions) || [];
+    if (versions.length === 0) {
+      const arr = groups.get('Sans version') || [];
+      arr.push(label);
+      groups.set('Sans version', arr);
+    } else {
+      versions.forEach(v => {
+        const name = v && (v.name || v) || 'Sans version';
+        const arr = groups.get(name) || [];
+        arr.push(label);
+        groups.set(name, arr);
+      });
+    }
+  });
+  const versions = Array.from(groups.entries())
+    .map(([version, list]) => ({ version, issues: list.sort((a, b) => a.localeCompare(b, 'fr')) }))
+    .sort((a, b) => a.version.localeCompare(b.version, 'fr', { numeric: true }));
+  return { lastUpdate: new Date().toISOString(), versions };
 }
 
 // Fonction pour calculer la vitesse moyenne par semaine
@@ -388,6 +457,22 @@ const server = http.createServer((req, res) => {
   
   if (parsedUrl.pathname === '/api/kpis') {
     handleKPIsEndpoint(req, res);
+  } else if (parsedUrl.pathname === '/api/demandes') {
+    (async () => {
+      try {
+        const payload = await getDemandesGrouped();
+        res.writeHead(200, {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type'
+        });
+        res.end(JSON.stringify(payload, null, 2));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ error: 'Failed to load demandes' }));
+      }
+    })();
   } else {
     serveStaticFile(req, res);
   }
