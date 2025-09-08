@@ -5,6 +5,31 @@ const path = require('path');
 const url = require('url');
 const querystring = require('querystring');
 
+// Minimal .env loader (native)
+(function loadDotEnv() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf8');
+      content.split(/\r?\n/).forEach((line) => {
+        if (!line || line.trim().startsWith('#')) return;
+        const idx = line.indexOf('=');
+        if (idx === -1) return;
+        const key = line.slice(0, idx).trim();
+        let value = line.slice(idx + 1).trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        if (!(key in process.env)) {
+          process.env[key] = value;
+        }
+      });
+    }
+  } catch (e) {
+    console.warn('Could not load .env:', e.message);
+  }
+})();
+
 // Configuration depuis les variables d'environnement
 const config = {
   port: process.env.PORT || 3000,
@@ -133,17 +158,16 @@ function calculateWeeklyVelocity(issues) {
   
   return {
     average: Math.round(average * 10) / 10,
-    trend: values.slice(-8) // 8 dernières semaines
+    trend: values.slice(-8)
   };
 }
 
 // Fonction pour générer des données fictives cohérentes
 function generateMockData() {
   const now = new Date();
-  const seed = Math.floor(now.getTime() / 60000); // Change toutes les minutes
+  const seed = Math.floor(now.getTime() / 60000);
   
-  // Utiliser le seed pour générer des données cohérentes
-  const baseValue = (seed % 40) + 30; // Entre 30 et 70%
+  const baseValue = (seed % 40) + 30;
   
   return {
     lastUpdate: now.toISOString(),
@@ -198,7 +222,6 @@ function generateMockData() {
 // Fonction pour calculer les KPI réels depuis Jira
 async function calculateRealKPIs() {
   try {
-    // Appels parallèles pour optimiser les performances
     const [
       totalModeles,
       modelesMigres,
@@ -232,7 +255,7 @@ async function calculateRealKPIs() {
           numerator: modelesMigres,
           denominator: totalModeles,
           unit: "%",
-          trend: [51, 56, 59, 61, 62, 63, 64] // TODO: Calculer la tendance réelle
+          trend: [51, 56, 59, 61, 62, 63, 64]
         },
         {
           id: "kpi_flux_valides_pct",
@@ -280,7 +303,6 @@ async function handleKPIsEndpoint(req, res) {
   try {
     console.log(`${req.method} ${req.url} - Processing KPI request`);
     
-    // Vérifier si les credentials Jira sont configurés
     const hasJiraCredentials = config.jira.baseUrl && config.jira.email && config.jira.apiToken;
     
     let kpiData;
@@ -316,7 +338,6 @@ function serveStaticFile(req, res) {
   let filePath = req.url === '/' ? '/index.html' : req.url;
   filePath = path.join(__dirname, 'public', filePath);
   
-  // Sécurité : empêcher l'accès aux fichiers en dehors du dossier public
   const normalizedPath = path.normalize(filePath);
   if (!normalizedPath.startsWith(path.join(__dirname, 'public'))) {
     res.writeHead(403);
@@ -353,10 +374,8 @@ function serveStaticFile(req, res) {
 const server = http.createServer((req, res) => {
   const parsedUrl = url.parse(req.url, true);
   
-  // Log de la requête
   console.log(`${req.method} ${req.url} - ${new Date().toISOString()}`);
   
-  // Gestion CORS pour les requêtes OPTIONS
   if (req.method === 'OPTIONS') {
     res.writeHead(200, {
       'Access-Control-Allow-Origin': '*',
@@ -367,7 +386,6 @@ const server = http.createServer((req, res) => {
     return;
   }
   
-  // Routing
   if (parsedUrl.pathname === '/api/kpis') {
     handleKPIsEndpoint(req, res);
   } else {
@@ -388,7 +406,6 @@ server.listen(config.port, () => {
   }
 });
 
-// Gestion gracieuse de l'arrêt
 process.on('SIGINT', () => {
   console.log('\n🛑 Shutting down server...');
   server.close(() => {
